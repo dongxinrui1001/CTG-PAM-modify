@@ -14,6 +14,8 @@ def tissue_detector_from_model(img, mask_generator):
     img = utils.norm(img[:,:,:3]) * 255
     img = img.astype("uint8")
     masks = mask_generator.generate(img)
+    if not masks:
+        return np.zeros(img.shape[:2], dtype=np.int32)
     multi_value_mask = np.zeros(masks[0]["segmentation"].shape)
     mask_i = 1
     print("Tissue Mask Generated.")
