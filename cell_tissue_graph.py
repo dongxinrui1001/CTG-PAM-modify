@@ -118,7 +118,7 @@ class cells_dataset():
         tissue_r = np.sqrt(tissue_area) / PI
         ct_dist_new = ct_dist - cell_r - tissue_r.T
         return cc_dist_new, ct_dist_new
-    def node_feature_slice(self, slice_name, is_cell=True):
+    def node_feature_slice(self, slice_name, is_cell=True, *, mask_path=None):
         if slice_name not in self.slice_list:
             raise ValueError
         folder = os.path.join(self.dataset_path, slice_name)
@@ -126,7 +126,9 @@ class cells_dataset():
             map_npy = "cell_map.npy"
         else:
             map_npy = "tissue_map.npy"
-        cell_map = np.load(os.path.join(folder, map_npy)).astype("int32")
+        if mask_path is None:
+            mask_path = os.path.join(folder, map_npy)
+        cell_map = np.load(mask_path, allow_pickle=False).astype("int32")
         img = mi.imread(os.path.join(folder, "img.png"))[:, :, :3]
         img = np.mean(img, axis=2)
         cell_num = np.max(cell_map)

@@ -56,6 +56,33 @@ python -m scripts.segment_nuclei path/to/qupath_export path/to/nuclei_output
 This saves one `cell_map.npy` per tile and a `nucleus_counts.csv` with tile
 coordinates and raw detection counts.
 
+To classify those nuclei with the pretrained CCG model, place `ccg.pth` in
+your local `models/` directory and run:
+
+```bash
+python -m scripts.classify_ccg path/to/qupath_export path/to/nuclei_output path/to/new_ccg_output
+```
+
+This reads the existing StarDist masks without running SAM. It writes
+`tile_cells.csv` with per-tile predictions, `cells_deduplicated.csv` with Level 0
+coordinates after overlap matching, and `summary.json` with counts. Tiles with no
+nuclei are skipped. For tiles with fewer than 20 nuclei, the CCG uses the available
+neighbors and keeps a review flag on affected detections that survive overlap
+matching.
+
+For full CTG-PAM, provide both `models/ctg_pam.pth` and the SAM ViT-H
+checkpoint. The CTG command reuses the StarDist masks and runs SAM only on
+tiles with detections:
+
+```bash
+python -m scripts.classify_ctg path/to/qupath_export path/to/nuclei_output path/to/new_ctg_output --sam-checkpoint models/sam_vit_h_4b8939.pth
+```
+
+The CSV files include each nucleus's number of cell-to-tissue edges. A tile
+with no retained SAM regions uses the isolated-node CTG feature and is flagged
+for review. If a run is interrupted, repeat the same command with `--resume` to
+reuse its saved SAM masks.
+
 ### Models
 
 The model checkpoints are distributed separately. If you have access to the
